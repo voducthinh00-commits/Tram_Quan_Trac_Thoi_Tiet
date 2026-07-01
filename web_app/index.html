@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trạm Quan Trắc Thời Tiết</title>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b1121">
+    <link rel="apple-touch-icon" href="icon-192.svg">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===================== BACKGROUND ===================== -->
+    <div class="bg-layer">
+        <img src="assets/bg_time_morning.png" alt="time background" class="bg-img" id="bgImg">
+        <div class="bg-overlay"></div>
+        <!-- Floating cloud particles -->
+        <div class="cloud-particle c1"></div>
+        <div class="cloud-particle c2"></div>
+        <div class="cloud-particle c3"></div>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <!-- HEADER ROW -->
+        <header class="top-header">
+            <div class="header-left">
+                <img src="https://cdn.haitrieu.com/wp-content/uploads/2021/09/Logo-DH-Su-Pham-Ky-Thuat-TP-Ho-Chi-Minh-HCMUTE.png" alt="HCMUTE Logo" class="app-logo">
+            </div>
+            <div class="header-center">
+                <div class="main-title">
+                    <h1>TRẠM QUAN TRẮC THỜI TIẾT</h1>
+                    <div class="live-indicator">
+                        <span class="pulse-dot"></span> TRỰC TIẾP
+                    </div>
+                </div>
+            </div>
+            <div class="header-right"></div>
+        </header>
+
+        <!-- 3 COLUMN GRID -->
+        <div class="main-grid">
+            
+            <!-- LEFT COLUMN -->
+            <div class="col col-left">
+                <!-- Clock Box -->
+                <div class="box clock-box">
+                    <div class="sky-img">
+                    </div>
+                    <div class="time-display" id="clock">
+                        00:00:00
+                    </div>
+                </div>
+
+                <!-- Main weather hero -->
+                <div class="box weather-hero" style="text-align: center; padding: 20px;">
+                    <div class="hero-condition" id="heroCondition" style="font-size: 1.5rem; font-weight: 600; color: var(--text-primary); margin-bottom: 5px;">Đang tải...</div>
+                    <div class="hero-desc" id="heroDesc" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 15px;">Vui lòng chờ dữ liệu</div>
+                    <div class="hero-temp" style="font-size: 3rem; font-weight: 700; color: var(--accent-orange); text-shadow: 0 0 20px rgba(245, 158, 11, 0.4);">
+                        <span id="heroTemp">--</span>
+                        <span class="hero-deg" style="font-size: 1.5rem; vertical-align: super;">°C</span>
+                    </div>
+                </div>
+
+                <!-- Secondary Sensors Box -->
+                <div class="box location-box">
+                    <h3 style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">THÔNG SỐ KHÁC</h3>
+                    <div class="sensor-row" id="btn-hum-modal" style="display: flex; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding: 5px; border-radius: 5px; transition: background 0.3s;">
+                        <strong>Độ Ẩm:</strong> 
+                        <span><span id="val-hum">--</span> %</span>
+                    </div>
+                    <div class="sensor-row" id="btn-pres-modal" style="display: flex; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding: 5px; border-radius: 5px; transition: background 0.3s;">
+                        <strong>Áp Suất:</strong> 
+                        <span><span id="val-pres">--</span> hPa</span>
+                    </div>
+                    <div class="sensor-row" id="btn-air-modal" style="display: flex; justify-content: space-between; cursor: pointer; padding: 5px; border-radius: 5px; transition: background 0.3s;">
+                        <strong>Khí CO2:</strong> 
+                        <span><span id="val-air">--</span> ppm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER COLUMN -->
+            <div class="col col-center">
+                <!-- Rain Chart -->
+                <div class="box chart-box">
+                    <div class="chart-header-right">Biểu Đồ Lượng Mưa</div>
+                    <div class="chart-content-row">
+                        <div class="value-display">
+                            <img src="assets/rain.svg" alt="Rain Icon" style="width: 40px; height: 40px; filter: drop-shadow(0 0 10px #00f0ff);">
+                            <div class="value-text"><span id="val-rain">--</span> mm</div>
+                        </div>
+                        <div class="canvas-container">
+                            <canvas id="rainChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Light Chart -->
+                <div class="box chart-box">
+                    <div class="chart-header-right">Biểu Đồ Ánh Sáng</div>
+                    <div class="chart-content-row">
+                        <div class="value-display">
+                            <img src="assets/sun.svg" alt="Sun Icon" style="width: 40px; height: 40px; filter: drop-shadow(0 0 10px #f59e0b);">
+                            <div class="value-text"><span id="val-light">--</span> Lux</div>
+                        </div>
+                        <div class="canvas-container">
+                            <canvas id="lightChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temp Chart -->
+                <div class="box chart-box">
+                    <div class="chart-header-right">Biểu Đồ Nhiệt Độ</div>
+                    <div class="chart-content-row">
+                        <div class="value-display">
+                            <img src="assets/temp.svg" alt="Temp Icon" style="width: 40px; height: 40px; filter: drop-shadow(0 0 10px #8b5cf6);">
+                            <div class="value-text"><span id="val-temp">--</span> °C</div>
+                        </div>
+                        <div class="canvas-container canvas-container-pie">
+                            <canvas id="tempChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forecast row -->
+                <div class="box forecast-card" style="padding: 15px; position: relative; overflow: hidden;">
+                    <div class="forecast-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <span class="forecast-title" style="color: var(--text-primary); font-weight: 600;">Dự Báo 7 Ngày Tới <span id="data-source-badge" style="font-size: 0.8rem; font-weight: normal; color: var(--text-secondary); margin-left: 10px;"></span></span>
+                    </div>
+                    <div class="forecast-days" id="forecastDays" style="display: flex; justify-content: space-between; position: relative; z-index: 2;">
+                        <!-- JS fills -->
+                    </div>
+                    <!-- Wave SVG chart -->
+                    <div class="wave-chart" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 60px; opacity: 0.5; z-index: 1;">
+                        <svg viewBox="0 0 700 60" preserveAspectRatio="none" id="waveSvg" style="width: 100%; height: 100%;">
+                            <defs>
+                                <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:rgba(0,240,255,0.8);stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:rgba(139,92,246,0.8);stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <path id="wavePath" fill="none" stroke="url(#waveGrad)" stroke-width="2.5" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col col-right box right-box">
+                <!-- OLED Screen Control -->
+                <div class="control-row">
+                    <div class="switch-container">
+                        <label class="switch">
+                            <input type="checkbox" id="switch-screen">
+                            <span class="slider-round"></span>
+                            <span class="switch-text" id="screen-text">TẮT</span>
+                        </label>
+                    </div>
+                    <div class="control-label" style="text-align: right; display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                        Màn Hình OLED
+                        <img src="assets/oled.svg" id="icon-screen" class="icon-dynamic" alt="OLED Icon" style="width: 28px; height: 28px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));">
+                    </div>
+                </div>
+
+                <!-- Reset Alarm Control -->
+                <div class="control-row">
+                    <div class="switch-container">
+                        <label class="switch">
+                            <input type="checkbox" id="switch-reset" checked>
+                            <span class="slider-round"></span>
+                            <span class="switch-text" id="reset-text">BẬT</span>
+                        </label>
+                    </div>
+                    <div class="control-label" style="text-align: right; display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                        Báo Động Mưa
+                        <img src="assets/bell.svg" id="icon-reset" class="icon-dynamic" alt="Alarm Icon" style="width: 28px; height: 28px; filter: drop-shadow(0 0 5px rgba(245,158,11,0.5));">
+                    </div>
+                </div>
+
+                <!-- Speaker Control -->
+                <div class="control-row">
+                    <div class="switch-container">
+                        <label class="switch">
+                            <input type="checkbox" id="switch-loa">
+                            <span class="slider-round"></span>
+                            <span class="switch-text" id="loa-text">TẮT</span>
+                        </label>
+                    </div>
+                    <div class="control-label" style="text-align: right; display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                        Loa
+                        <img src="assets/speaker.svg" id="icon-loa" class="icon-dynamic" alt="Speaker Icon" style="width: 28px; height: 28px; filter: drop-shadow(0 0 5px rgba(0,240,255,0.5));">
+                    </div>
+                </div>
+                <!-- Pomodoro Timer -->
+                <div class="box pomodoro-widget" style="padding: 20px 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.03); border-radius: 12px; flex: 1; margin-bottom: 20px; position: relative;">
+                    <!-- Settings Button -->
+                    <div id="pomo-settings-btn" style="position: absolute; top: 12px; right: 12px; cursor: pointer; opacity: 0.6; transition: opacity 0.3s;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text-secondary)"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+                    </div>
+
+                    <!-- Main Timer View -->
+                    <div id="pomo-main-view" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+                        <div id="pomo-mode" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Tập Trung</div>
+                        <div id="pomodoro-time" style="font-size: 3.5rem; font-weight: 700; color: var(--text-primary); font-family: 'Courier New', Courier, monospace; letter-spacing: 2px; text-shadow: 0 0 15px rgba(0, 240, 255, 0.4); margin: 5px 0;">25:00</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px; letter-spacing: 1px;">Chu Kỳ: <span id="pomo-cycle" style="color: var(--text-primary); font-weight: 600;">1</span>/4</div>
+                        <div style="display: flex; gap: 15px;">
+                            <button id="pomodoro-toggle" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #10b981; padding: 6px 20px; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 0.9rem;">Bắt Đầu</button>
+                            <button id="pomodoro-reset-btn" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #ef4444; padding: 6px 20px; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 0.9rem;">Đặt Lại</button>
+                        </div>
+                    </div>
+
+                    <!-- Settings View -->
+                    <div id="pomo-settings-view" style="display: none; flex-direction: column; width: 100%; gap: 12px;">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; text-align: center; margin-bottom: 5px;">Cài Đặt</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-primary);">Tập Trung (phút)</span>
+                            <input type="number" id="set-focus" value="25" min="1" max="60" style="width: 50px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 5px; padding: 4px; text-align: center; outline: none;">
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-primary);">Nghỉ Ngắn (phút)</span>
+                            <input type="number" id="set-short" value="5" min="1" max="30" style="width: 50px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 5px; padding: 4px; text-align: center; outline: none;">
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-primary);">Nghỉ Dài (phút)</span>
+                            <input type="number" id="set-long" value="15" min="1" max="60" style="width: 50px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 5px; padding: 4px; text-align: center; outline: none;">
+                        </div>
+                        <button id="pomo-save-btn" style="background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.5); color: #3b82f6; padding: 6px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s; margin-top: 5px;">Lưu & Đóng</button>
+                    </div>
+                </div>
+
+                <div class="box" style="padding: 15px; display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div id="play-pause-btn" style="width: 42px; height: 42px; background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s;">
+                            <!-- Play Icon -->
+                            <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="var(--accent-orange)"><path d="M8 5v14l11-7z"/></svg>
+                            <!-- Pause Icon -->
+                            <svg id="pause-icon" width="20" height="20" viewBox="0 0 24 24" fill="var(--accent-orange)" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary); letter-spacing: 0.5px;">Nhạc Lofi Thư Giãn</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 5px;">
+                                <span class="pulse-dot" style="width: 6px; height: 6px; display: inline-block;"></span> Phát trực tiếp 24/7
+                            </div>
+                        </div>
+                    </div>
+                    <img src="assets/speaker.svg" style="width: 24px; height: 24px; filter: drop-shadow(0 0 5px rgba(0,240,255,0.5)); opacity: 0.8;">
+                    <!-- Nguồn nhạc Lofi Radio miễn phí và ổn định -->
+                    <audio id="lofi-audio" src="https://lofi.stream.laut.fm/lofi" preload="none"></audio>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            VO DUC THINH - 23161197
+        </footer>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="sensor-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content box">
+            <div class="modal-header">
+                <h3 id="modal-title">Biểu đồ</h3>
+                <span class="close-btn" id="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="canvas-container" style="height: 300px; width: 100%;">
+                    <canvas id="modalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm overlay flash -->
+    <div class="alarm-flash" id="alarmFlash"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Firebase Compat Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+    <!-- App Logic -->
+    <script src="app.js"></script>
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed: ', err));
+            });
+        }
+    </script>
+</body>
+</html>
+
