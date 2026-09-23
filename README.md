@@ -293,6 +293,6 @@ Dự án được phát triển cho mục đích học tập tại HCMUTE.
 
 ⭐ **Nếu dự án hữu ích, hãy để lại một Star nhé!** ⭐
 
-Made with ❤️ by **Võ Đức Thịnh** & **Ngô Phạm Quốc Anh** @ HCMUTE
+Made with ❤️ by **Võ Đức Thịnh**  @ HCMUTE
 
 </div>
